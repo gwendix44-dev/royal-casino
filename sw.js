@@ -1,5 +1,5 @@
 /* Royal Casino — service worker : tout est mis en cache pour jouer hors connexion */
-const CACHE = 'royal-casino-v1.1.0';
+const CACHE = 'royal-casino-v1.1.1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'css/styles.css', 'css/games.css',
