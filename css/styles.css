@@ -200,3 +200,17 @@ body.in-game #tabbar { display: none; }
 @media (max-height: 640px) {
   .chip { width: 46px; height: 46px; } .bet-val b { font-size: 26px; } .btn { min-height: 50px; }
 }
+
+/* ── session chanceuse ── */
+.lucky-card { position: relative; display: block; width: 100%; text-align: left; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--gold); background: linear-gradient(135deg, rgba(217,178,90,.22), rgba(143,107,33,.12)); box-shadow: 0 0 22px rgba(217,178,90,.18); }
+.lucky-card b { display: block; font-family: var(--serif); font-size: 17px; color: var(--gold-hi); }
+.lucky-card span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.lucky-card em { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 800; font-size: 13px; color: var(--ink); background: linear-gradient(180deg, var(--gold-hi), var(--gold)); padding: 8px 14px; border-radius: 999px; }
+.lucky-card.on { animation: luckyPulse 1.6s ease-in-out infinite; }
+.lucky-card.used { border-color: var(--line); background: rgba(3,18,12,.4); box-shadow: none; }
+.lucky-card.used b { color: var(--muted); }
+@keyframes luckyPulse { 50% { box-shadow: 0 0 34px rgba(243,220,146,.5); } }
+#lucky-bar { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; margin: 0 14px 6px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink); background: linear-gradient(180deg, var(--gold-hi), var(--gold)); overflow: hidden; }
+#lucky-bar[hidden] { display: none; }
+#lucky-bar b { font-variant-numeric: tabular-nums; }
+#lucky-bar i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--gold-lo); transform-origin: left; }
