@@ -287,7 +287,7 @@ RC.fx = {
     }));
     let t0 = performance.now();
     (function frame(now) {
-      const dt = Math.min(2, (now - t0) / 16.7); t0 = now;
+      const dt = Math.max(0, Math.min(2, (now - t0) / 16.7)); t0 = now;
       g.clearRect(0, 0, c.width, c.height);
       let alive = 0;
       for (const p of ps) {

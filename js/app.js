@@ -74,7 +74,7 @@ RC.on('balance', () => {
   if (from === to || RC.reducedMotion()) { shown = to; paintBalance(to); return; }
   const t0 = performance.now(), dur = Math.min(700, 250 + Math.abs(to - from) / 4);
   (function step(now) {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
     shown = Math.round(from + (to - from) * e); paintBalance(shown);
     if (k < 1) anim = requestAnimationFrame(step); else { shown = to; paintBalance(to); }
   })(t0);
