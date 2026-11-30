@@ -75,6 +75,7 @@ RC.wallet = {
   take(c) {
     c = Math.round(c);
     if (S.lockedAt || c <= 0 || c > S.balance) return null;
+    if (RC.lucky() && c > RC.LUCKY_MAXBET) { RC.toast('Session chanceuse : mise limitée à ' + RC.fmt(RC.LUCKY_MAXBET)); return null; }
     const allIn = c === S.balance;
     S.balance -= c; RC.pending++;
     save(); RC.emit('balance');
@@ -84,12 +85,15 @@ RC.wallet = {
   extra(c) {
     c = Math.round(c);
     if (c <= 0 || c > S.balance) return null;
+    if (RC.lucky() && c > RC.LUCKY_MAXBET) return null;
     S.balance -= c; save(); RC.emit('balance'); return true;
   },
 };
 
 /* ───────── session chanceuse : 60 s, 1 fois par jour, toute manche gagnée ───────── */
 RC.LUCKY_MS = 60 * 1000;
+RC.LUCKY_MAXMULT = 2.5;   // gain maximal par manche : ×2,5 la mise
+RC.LUCKY_MAXBET = 2000;   // mise maximale pendant la session : 20 €
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 /** Session en cours (c'est elle qui truque les tirages). */
 RC.lucky = () => Date.now() < (S.luckyUntil || 0);
@@ -163,6 +167,8 @@ function checkBalanceAch() {
 /** Enregistre la fin d'une manche : crédite le gain, met à jour stats et succès. */
 RC.round = ({ game, stake, payout, allIn = false }) => {
   stake = Math.round(stake); payout = Math.max(0, Math.round(payout));
+  RC.capped = false;
+  if (RC.luckyScope() && payout > stake * RC.LUCKY_MAXMULT) { payout = Math.floor(stake * RC.LUCKY_MAXMULT); RC.capped = true; } // session chanceuse : gain plafonné
   RC.pending = Math.max(0, RC.pending - 1);
   if (payout > 0) S.balance += payout;
   const net = payout - stake;
@@ -197,6 +203,7 @@ RC.settle = ({ game, stake, payout, allIn, resultEl, label }) => {
   if (resultEl) {
     resultEl.className = 'result show ' + (net > 0 ? 'win' : net < 0 ? 'lose' : 'push');
     const amt = net > 0 ? '+' + RC.fmt(net) : net < 0 ? '−' + RC.fmt(-net) : 'Mise rendue';
+    if (RC.capped) label = (label ? label + ' · ' : '') + 'plafonné ' + RC.fmtMult(RC.LUCKY_MAXMULT);
     resultEl.innerHTML = `<span class="r-label">${label || (net > 0 ? 'Gagné' : net < 0 ? 'Perdu' : 'Égalité')}</span><span class="r-amt">${amt}</span>`;
   }
   if (net > 0) { RC.sfx.win(); RC.buzz([20, 40, 20]); if (payout >= stake * 5) RC.fx.coins(); }
