@@ -48,6 +48,7 @@ const fresh = () => ({
   played: 0, wins: 0, streak: 0, bestStreak: 0,
   perGame: {}, history: [{ t: Date.now(), b: RC.START }], ach: {},
   settings: { sound: true, haptics: true },
+  luckyDay: '', luckyUntil: 0,
   createdAt: Date.now(),
 });
 let S;
@@ -87,6 +88,22 @@ RC.wallet = {
   },
 };
 
+/* ───────── session chanceuse : 60 s, 1 fois par jour, toute manche gagnée ───────── */
+RC.LUCKY_MS = 60 * 1000;
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+/** Session en cours (c'est elle qui truque les tirages). */
+RC.lucky = () => Date.now() < (S.luckyUntil || 0);
+/** Session en cours + 20 s de marge pour régler les manches commencées juste avant la fin : ni stats ni succès. */
+RC.luckyScope = () => Date.now() < (S.luckyUntil || 0) + 20000;
+RC.luckyRemaining = () => Math.max(0, (S.luckyUntil || 0) - Date.now());
+RC.luckyAvailable = () => S.luckyDay !== dayKey() && !S.lockedAt;
+RC.luckyUsedToday = () => S.luckyDay === dayKey();
+RC.startLucky = () => {
+  if (!RC.luckyAvailable()) return false;
+  S.luckyDay = dayKey(); S.luckyUntil = Date.now() + RC.LUCKY_MS; save();
+  RC.emit('lucky'); return true;
+};
+
 /* ───────── succès ───────── */
 RC.ACH = [
   { id: 'first_win', g: '★', name: 'Premier gain', desc: 'Gagnez une manche.' },
@@ -109,7 +126,7 @@ RC.ACH = [
 const toastQueue = [];
 let toasting = false;
 RC.achieve = (id) => {
-  if (S.ach[id]) return;
+  if (S.ach[id] || RC.luckyScope()) return;
   const a = RC.ACH.find((x) => x.id === id);
   if (!a) return;
   S.ach[id] = Date.now(); save();
@@ -149,6 +166,11 @@ RC.round = ({ game, stake, payout, allIn = false }) => {
   RC.pending = Math.max(0, RC.pending - 1);
   if (payout > 0) S.balance += payout;
   const net = payout - stake;
+  if (RC.luckyScope()) { // session chanceuse : seul le solde bouge
+    save(); RC.emit('balance');
+    setTimeout(() => RC.checkLock(), 1300);
+    return net;
+  }
   const pg = (S.perGame[game] ||= { p: 0, w: 0, net: 0, best: 0 });
   S.played++; pg.p++; pg.net += net;
   if (net > 0) {

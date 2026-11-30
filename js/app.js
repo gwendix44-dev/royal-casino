@@ -43,6 +43,25 @@ const TABS = [['home', 'Jeux'], ['stats', 'Stats'], ['trophies', 'Succès'], ['s
 tabbar.innerHTML = TABS.map(([id, l]) => `<button data-go="${id}" aria-label="${l}"><svg viewBox="0 0 24 24">${ICON[id]}</svg>${l}</button>`).join('');
 tabbar.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { RC.sfx.tap(); go(b.dataset.go, true); } });
 
+/* ───────── bandeau de la session chanceuse (visible partout) ───────── */
+const luckyBar = document.createElement('div');
+luckyBar.id = 'lucky-bar'; luckyBar.hidden = true;
+luckyBar.innerHTML = '<span>✦ Session chanceuse</span><b></b><i></i>';
+app.insertBefore(luckyBar, view);
+let luckyTimer = 0;
+function paintLucky() {
+  const rem = RC.luckyRemaining();
+  if (rem <= 0) {
+    if (!luckyBar.hidden) { luckyBar.hidden = true; RC.toast('Session chanceuse terminée'); RC.emit('lucky'); }
+    clearInterval(luckyTimer); luckyTimer = 0; return;
+  }
+  luckyBar.hidden = false;
+  $('b', luckyBar).textContent = Math.ceil(rem / 1000) + ' s';
+  $('i', luckyBar).style.transform = 'scaleX(' + (rem / RC.LUCKY_MS) + ')';
+}
+RC.on('lucky', () => { if (RC.lucky() && !luckyTimer) luckyTimer = setInterval(paintLucky, 200); paintLucky(); });
+if (RC.lucky()) { luckyTimer = setInterval(paintLucky, 200); paintLucky(); }
+
 /* ───────── solde animé dans la barre ───────── */
 let shown = S.balance, anim = 0;
 function balEl() { return $('#bal b'); }
@@ -128,9 +147,17 @@ RC.on('lock', () => {
 /* ───────── écrans ───────── */
 const SCREENS = {};
 
+const luckyBanner = () => {
+  if (RC.isLocked()) return '';
+  if (RC.lucky()) return '<div class="lucky-card on"><b>✦ Session chanceuse en cours</b><span>Toutes vos manches sont gagnantes.</span></div>';
+  if (RC.luckyAvailable()) return '<button class="lucky-card" data-lucky><b>✦ Session chanceuse</b><span>60 secondes, chaque manche gagnante · 1 fois par jour</span><em>Activer</em></button>';
+  return '<div class="lucky-card used"><b>✦ Session chanceuse utilisée</b><span>Elle revient demain, dès minuit.</span></div>';
+};
+
 SCREENS.home = () => {
   const locked = RC.isLocked();
   view.innerHTML = `<div class="scroll">
+    <div id="lucky-slot">${luckyBanner()}</div>
     ${locked ? `<button class="locked-banner" data-lock><div><b>Plus de jetons</b><br><span>Recharge à 50 € dans</span></div><em class="cd">${RC.fmtClock(RC.lockRemaining())}</em></button>` : ''}
     <div class="grid ${locked ? 'dim' : ''}">${RC.games.map((g) => `
       <button class="gcard" data-game="${g.id}"><div class="thumb">${g.thumb}</div><div class="info"><b>${g.name}</b><span>${g.tagline}</span></div></button>`).join('')}
@@ -138,11 +165,16 @@ SCREENS.home = () => {
     <p class="fine">Argent virtuel uniquement — aucun gain réel.<br>Vos données restent sur cet appareil.</p>
   </div>`;
   view.addEventListener('click', onHome);
+  const offLucky = RC.on('lucky', () => { const h = $('#lucky-slot'); if (h) h.innerHTML = luckyBanner(); });
   let t = 0;
   if (locked) t = setInterval(() => { const c = $('.cd'); if (c) c.textContent = RC.fmtClock(RC.lockRemaining()); RC.checkLock(); }, 1000);
-  return () => { view.removeEventListener('click', onHome); clearInterval(t); };
+  return () => { view.removeEventListener('click', onHome); clearInterval(t); offLucky(); };
 };
 function onHome(e) {
+  if (e.target.closest('[data-lucky]')) {
+    if (RC.startLucky()) { RC.sfx.win(); RC.buzz([30, 40, 30]); RC.toast('Session chanceuse : 60 s !'); } else RC.buzz(60);
+    return;
+  }
   if (e.target.closest('[data-lock]')) { RC.sfx.tap(); go('lock'); return; }
   const c = e.target.closest('[data-game]');
   if (!c) return;
