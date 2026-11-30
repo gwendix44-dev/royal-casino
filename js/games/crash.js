@@ -103,6 +103,7 @@ RC.registerGame({
         tt += dt * scale; m = mAt(tt);
         if (m >= crashAt) { m = crashAt; tt = tAt(crashAt); explode(); return false; }
         if (!cashedAt && auto && m >= auto) { m = auto; cash(); }
+        else if (!cashedAt && RC.lucky() && m >= 2.3) cash(); // plafond de la session
         paintMult(); draw();
         if (!cashedAt) { const p = RC.$('.cr-pot', actions); if (p) p.textContent = RC.fmt(Math.floor(stake * fl2(m))); }
         if (Math.floor(tt * 4) !== Math.floor((tt - dt * scale) * 4) && !cashedAt) RC.sfx.tick();

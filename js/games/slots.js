@@ -65,7 +65,7 @@ RC.registerGame({
       reels.forEach((r) => r.classList.remove('hit'));
       RC.$$('.cell.win', stage).forEach((c) => c.classList.remove('win'));
       let res = [spinSym(), spinSym(), spinSym()];
-      if (RC.lucky()) { const k = RC.pick(['C', 'D', 'H', 'S', 'B']); res = [k, k, k]; }
+      if (RC.lucky()) { const o = RC.pick(['D', 'H', 'S', 'B', '7']), pos = RC.randInt(3); res = ['C', 'C', 'C']; res[pos] = o; } // deux ♣ : ×1,5
       const ev = evaluate(res);
       pending = () => {
         pending = null;

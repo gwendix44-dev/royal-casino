@@ -62,7 +62,7 @@ RC.registerGame({
       if (ok) {
         streak++; paintLadder(); paintInfo();
         if (streak >= 5) RC.achieve('coin5');
-        if (streak >= MAXS) { cash(); return; }
+        if (streak >= MAXS || (RC.lucky() && mult(streak + 1) > RC.LUCKY_MAXMULT)) { cash(); return; }
         state = 'active'; setActions('active');
       } else {
         state = 'done';

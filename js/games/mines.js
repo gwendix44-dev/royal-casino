@@ -57,6 +57,7 @@ RC.registerGame({
 
     function open(i) {
       if (state !== 'play' || opened.has(i)) return;
+      if (RC.lucky() && k() && mult(k() + 1, M) > RC.LUCKY_MAXMULT) { cash(); return; } // plafond de la session
       const c = cells[i];
       if (mines.has(i) && RC.lucky()) { // session chanceuse : la mine change de place
         const free = [...Array(N).keys()].filter((j) => j !== i && !opened.has(j) && !mines.has(j));

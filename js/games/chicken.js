@@ -103,7 +103,7 @@ RC.registerGame({
       if (pendingSurvive) {
         pendingSurvive = null;
         if (n === 10) RC.achieve('chicken10');
-        if (n >= MAX) { cash(); return; }
+        if (n >= MAX || (RC.lucky() && mult(n + 1) > RC.LUCKY_MAXMULT)) { cash(); return; }
         state = 'active'; setActions('active'); paintLanes();
       } else {
         pendingSurvive = null;
