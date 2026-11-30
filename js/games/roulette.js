@@ -146,7 +146,13 @@ RC.registerGame({
       const stake = total(), t = RC.wallet.take(stake);
       if (!t) { bbHost.classList.remove('shake'); void bbHost.offsetWidth; bbHost.classList.add('shake'); RC.buzz(60); return; }
       busy = true; bb.lock(true); paintBets(); resultEl.className = 'result'; numEl.className = 'rl-num'; numEl.textContent = '';
-      const num = RC.randInt(37), snap = { ...bets };
+      const snap = { ...bets };
+      const gain = (n) => { let p = 0; for (const [k, a] of Object.entries(snap)) p += a * winMult(k, n); return p; };
+      let num = RC.randInt(37);
+      if (RC.lucky()) {
+        const all = Array.from({ length: 37 }, (_, n) => n), good = all.filter((n) => gain(n) > stake);
+        num = good.length ? RC.pick(good) : all.reduce((b, n) => (gain(n) > gain(b) ? n : b), 0);
+      }
       let payout = 0, plein = false;
       for (const [k, a] of Object.entries(snap)) { const m = winMult(k, num); payout += a * m; if (m === 36) plein = true; }
       pending = () => {

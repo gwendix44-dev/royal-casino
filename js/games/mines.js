@@ -58,6 +58,10 @@ RC.registerGame({
     function open(i) {
       if (state !== 'play' || opened.has(i)) return;
       const c = cells[i];
+      if (mines.has(i) && RC.lucky()) { // session chanceuse : la mine change de place
+        const free = [...Array(N).keys()].filter((j) => j !== i && !opened.has(j) && !mines.has(j));
+        if (free.length) { mines.delete(i); mines.add(RC.pick(free)); }
+      }
       if (mines.has(i)) {
         state = 'busy'; c.classList.add('open', 'mine', 'hit'); c.innerHTML = BOMB;
         RC.sfx.boom(); RC.buzz([70, 30, 110]); stage.classList.remove('hit'); void stage.offsetWidth; stage.classList.add('hit');

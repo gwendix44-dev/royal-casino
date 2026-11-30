@@ -27,6 +27,27 @@ RC.registerGame({
 
     const newShoe = () => { const s = []; for (let k = 0; k < 6; k++) for (const su of SUITS) for (const r of RANKS) s.push({ r, s: su }); return RC.shuffle(s); };
     const draw = () => shoe.pop();
+    const cv = (c) => (c.r === 'A' ? 11 : 'JQK'.includes(c.r) || c.r === '10' ? 10 : +c.r);
+    const take = (test) => { // session chanceuse : tire dans le sabot une carte qui vérifie `test`
+      const ok = []; shoe.forEach((c, i) => { if (test(c)) ok.push(i); });
+      return ok.length ? shoe.splice(RC.pick(ok), 1)[0] : null;
+    };
+    /** Carte pour `who` : tirage normal, ou truqué pendant la session chanceuse (le joueur ne saute jamais, le croupier perd). */
+    const drawFor = (who) => {
+      if (!RC.lucky()) return draw();
+      let c = null;
+      if (who === 'p') c = take((x) => val([...player, x]) <= 21);
+      else {
+        const p = val(player), nd = dealer.length;
+        if (nd === 1) c = take((x) => val([...dealer, x]) <= 16) || take((x) => val([...dealer, x]) !== 21); // il devra tirer, jamais de blackjack
+        else {
+          c = take((x) => val([...dealer, x]) > 21)                       // idéal : il dépasse
+            || take((x) => val([...dealer, x]) < 17)                       // sinon il continue de tirer
+            || take((x) => val([...dealer, x]) < p);                       // sinon il finit sous le joueur
+        }
+      }
+      return c || draw();
+    };
     const val = (h) => {
       let t = 0, aces = 0;
       for (const c of h) { if (c.r === 'A') { aces++; t += 11; } else t += 'JQK'.includes(c.r) ? 10 : +c.r; }
@@ -78,10 +99,10 @@ RC.registerGame({
       player = []; dealer = []; holeHidden = true; updateScores();
       stakeEl.textContent = 'Mise ' + RC.fmt(stake);
       setActions('wait');
-      player.push(draw()); addCard('p', player[0]); await ctx.sleep(280); if (!ctx.alive) return;
-      dealer.push(draw()); addCard('d', dealer[0]); await ctx.sleep(280); if (!ctx.alive) return;
-      player.push(draw()); addCard('p', player[1]); await ctx.sleep(280); if (!ctx.alive) return;
-      dealer.push(draw()); addCard('d', dealer[1], true); await ctx.sleep(350); if (!ctx.alive) return;
+      player.push(drawFor('p')); addCard('p', player[0]); await ctx.sleep(280); if (!ctx.alive) return;
+      dealer.push(drawFor('d')); addCard('d', dealer[0]); await ctx.sleep(280); if (!ctx.alive) return;
+      player.push(drawFor('p')); addCard('p', player[1]); await ctx.sleep(280); if (!ctx.alive) return;
+      dealer.push(drawFor('d')); addCard('d', dealer[1], true); await ctx.sleep(350); if (!ctx.alive) return;
       if (isBJ(player) || isBJ(dealer)) { await revealHole(); if (!ctx.alive) return; finish(); return; }
       state = 'player'; setActions('play');
     }
@@ -89,7 +110,7 @@ RC.registerGame({
     async function hit() {
       if (state !== 'player') return;
       state = 'busy'; setActions('wait');
-      player.push(draw()); addCard('p', player[player.length - 1]);
+      player.push(drawFor('p')); addCard('p', player[player.length - 1]);
       await ctx.sleep(400); if (!ctx.alive) return;
       const v = val(player);
       if (v > 21) { await revealHole(); if (!ctx.alive) return; finish(); return; }
@@ -103,7 +124,7 @@ RC.registerGame({
       await revealHole(); if (!ctx.alive) return;
       while (val(dealer) < 17) {
         await ctx.sleep(550); if (!ctx.alive) return;
-        dealer.push(draw()); addCard('d', dealer[dealer.length - 1]);
+        dealer.push(drawFor('d')); addCard('d', dealer[dealer.length - 1]);
       }
       await ctx.sleep(350); if (!ctx.alive) return;
       finish();
@@ -114,7 +135,7 @@ RC.registerGame({
       if (!RC.wallet.extra(stake)) { RC.buzz(60); return; }
       stake *= 2; stakeEl.textContent = 'Mise ' + RC.fmt(stake);
       state = 'busy'; setActions('wait');
-      player.push(draw()); addCard('p', player[2]);
+      player.push(drawFor('p')); addCard('p', player[2]);
       await ctx.sleep(500); if (!ctx.alive) return;
       if (val(player) > 21) { await revealHole(); if (!ctx.alive) return; finish(); return; }
       stand();
@@ -152,7 +173,7 @@ RC.registerGame({
       if (state === 'dealing') { state = 'done'; RC.round({ game: 'blackjack', stake, payout: stake, allIn }); return; }
       if (state === 'player' || state === 'busy' || state === 'dealer') {
         holeHidden = false;
-        while (val(dealer) < 17) dealer.push(draw());
+        while (val(dealer) < 17) dealer.push(drawFor('d'));
         const o = outcome(); state = 'done';
         RC.round({ game: 'blackjack', stake, payout: o.payout, allIn });
       }

@@ -73,7 +73,15 @@ RC.registerGame({
     }
 
     function makeBall(stake, allIn) {
-      const dec = Array.from({ length: ROWS }, () => (RC.rand() < 0.5 ? 1 : 0));
+      let dec = Array.from({ length: ROWS }, () => (RC.rand() < 0.5 ? 1 : 0));
+      if (RC.lucky()) { // case gagnante (>×1), tirée selon la loi binomiale
+        const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
+        const w = TABLES[risk].map((m, s) => (m > 1 ? C(ROWS, s) : 0)), tot = w.reduce((a, b) => a + b, 0);
+        if (tot > 0) {
+          let r = RC.rand() * tot, s = 0; while (s < ROWS && r >= w[s]) { r -= w[s]; s++; }
+          dec = RC.shuffle(Array.from({ length: ROWS }, (_, i) => (i < s ? 1 : 0)));
+        }
+      }
       let k = 0; const path = [{ ox: 0, ry: -1.1 }];
       for (let i = 0; i < ROWS; i++) { path.push({ ox: k - i / 2, ry: i - 0.36, peg: [i, k + 1] }); k += dec[i]; }
       path.push({ ox: k - ROWS / 2, ry: 12.35, slot: k });

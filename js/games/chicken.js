@@ -95,7 +95,7 @@ RC.registerGame({
       }
       if (state !== 'active') return;
       state = 'moving'; setActions('wait');
-      pendingSurvive = RC.rand() < P();
+      pendingSurvive = RC.lucky() || RC.rand() < P();
       n++; paintLanes(); scroll(); info();
       hen.classList.remove('hop'); void hen.offsetWidth; hen.classList.add('hop');
       RC.sfx.step(); RC.buzz(15);

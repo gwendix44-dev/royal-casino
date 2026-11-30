@@ -64,7 +64,9 @@ RC.registerGame({
       busy = true; bb.lock(true); btn.disabled = true; resultEl.className = 'result';
       reels.forEach((r) => r.classList.remove('hit'));
       RC.$$('.cell.win', stage).forEach((c) => c.classList.remove('win'));
-      const res = [spinSym(), spinSym(), spinSym()], ev = evaluate(res);
+      let res = [spinSym(), spinSym(), spinSym()];
+      if (RC.lucky()) { const k = RC.pick(['C', 'D', 'H', 'S', 'B']); res = [k, k, k]; }
+      const ev = evaluate(res);
       pending = () => {
         pending = null;
         if (ev.tri === '7') { RC.achieve('jackpot'); RC.fx.coins(70); }

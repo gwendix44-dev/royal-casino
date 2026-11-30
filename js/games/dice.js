@@ -54,7 +54,9 @@ RC.registerGame({
       const bet = bb.get(), t = RC.wallet.take(bet);
       if (!t) { bbHost.classList.remove('shake'); void bbHost.offsetWidth; bbHost.classList.add('shake'); RC.buzz(60); return; }
       busy = true; bb.lock(true); rollBtn.disabled = true; resultEl.className = 'result'; sumEl.innerHTML = '&nbsp;';
-      const a = 1 + RC.randInt(6), b = 1 + RC.randInt(6), sum = a + b;
+      let a = 1 + RC.randInt(6), b = 1 + RC.randInt(6);
+      if (RC.lucky()) { const ok = []; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (wins(x + y)) ok.push([x, y]); if (ok.length) [a, b] = RC.pick(ok); }
+      const sum = a + b;
       const mult = multFor(), win = wins(sum), choice = { ...sel };
       pending = () => {
         pending = null;

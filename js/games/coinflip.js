@@ -48,7 +48,7 @@ RC.registerGame({
       }
       if (state !== 'active') return;
       state = 'flipping'; setActions('wait'); paintLadder();
-      const res = RC.rand() < 0.5 ? 'pile' : 'face', ok = res === side;
+      const res = RC.lucky() ? side : (RC.rand() < 0.5 ? 'pile' : 'face'), ok = res === side;
       pendingWin = ok;
       const target = res === 'pile' ? 0 : 180;
       angle = angle + 360 * 4 + (((target - angle) % 360) + 360) % 360;

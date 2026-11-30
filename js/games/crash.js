@@ -36,7 +36,7 @@ RC.registerGame({
     }
     const ro = new ResizeObserver(resize); ro.observe(board); ctx.onDispose(() => ro.disconnect());
 
-    function crashPoint() { const u = RC.rand(); return Math.min(1000, Math.max(1, fl2(0.96 / (1 - u)))); }
+    function crashPoint() { if (RC.lucky()) return 1000; const u = RC.rand(); return Math.min(1000, Math.max(1, fl2(0.96 / (1 - u)))); }
 
     function paintHist() {
       histEl.innerHTML = RC.lastCrash.slice(0, 8).map((c) => `<i class="${c >= 10 ? 'hi' : c >= 2 ? 'mid' : 'lo'}">${fmtX(c)}</i>`).join('') || '<span>Derniers crashs</span>';
