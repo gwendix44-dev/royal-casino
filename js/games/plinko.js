@@ -110,7 +110,7 @@ RC.registerGame({
     ctx.raf((now) => {
       if (!balls.length && !flashes.size && !dirty) return;
       for (const b of balls) {
-        const el = (now - b.t0) / SEG, seg = Math.floor(el);
+        const el = Math.max(0, now - b.t0) / SEG, seg = Math.floor(el); // now peut précéder t0 d'une frame
         if (seg >= b.path.length - 1) { b.pos = [b.path[b.path.length - 1].ox, b.path[b.path.length - 1].ry]; if (!b.done) { RC.sfx.thump(); RC.buzz(15); finish(b); } continue; }
         // les rebonds sur les plots
         while (b.idx < seg + 1 && b.idx < b.path.length - 1) { b.idx++; const p = b.path[b.idx]; if (p.peg && b.idx > 0) { flashes.set(p.peg[0] + ':' + p.peg[1], now); RC.sfx.tick(); } }

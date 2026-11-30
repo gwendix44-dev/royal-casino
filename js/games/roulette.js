@@ -125,7 +125,7 @@ RC.registerGame({
         const th0 = theta0; let lastSlot = -1, lastTick = 0;
         const rRim = 132 * 0.945, rPocket = 132 * 0.77;
         ctx.raf((now) => {
-          const k = Math.min(1, (now - t0) / T);
+          const k = Math.max(0, Math.min(1, (now - t0) / T));
           const ew = 1 - Math.pow(1 - k, 3), eb = 1 - Math.pow(1 - k, 2.4);
           const th = th0 + ew * turnsW * TAU;
           const phi = phiEnd + (1 - eb) * turnsB * TAU;

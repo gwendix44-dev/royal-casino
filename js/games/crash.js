@@ -98,7 +98,7 @@ RC.registerGame({
       let last = performance.now();
       RC.sfx.step();
       ctx.raf((now) => {
-        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
         if (cashedAt && scale === 1) scale = Math.max(6, (tAt(crashAt) - tt) / 2.2);
         tt += dt * scale; m = mAt(tt);
         if (m >= crashAt) { m = crashAt; tt = tAt(crashAt); explode(); return false; }
