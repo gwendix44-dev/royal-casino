@@ -182,12 +182,14 @@ RC.settle = ({ game, stake, payout, allIn, resultEl, label }) => {
   return net;
 };
 
-/** Plus de jetons → blocage 24 h, puis remise à 50 €. */
+/** Plus de jetons → blocage jusqu'à minuit (heure locale), puis remise à 50 €. */
 RC.isLocked = () => !!S.lockedAt;
-RC.lockRemaining = () => (S.lockedAt ? Math.max(0, S.lockedAt + RC.LOCK_MS - Date.now()) : 0);
+RC.unlockAt = () => { const d = new Date(S.lockedAt); d.setHours(24, 0, 0, 0); return d.getTime(); };
+RC.lockSpan = () => (S.lockedAt ? RC.unlockAt() - S.lockedAt : RC.LOCK_MS);
+RC.lockRemaining = () => (S.lockedAt ? Math.max(0, RC.unlockAt() - Date.now()) : 0);
 RC.checkLock = () => {
   if (S.lockedAt) {
-    if (Date.now() - S.lockedAt >= RC.LOCK_MS) {
+    if (Date.now() >= RC.unlockAt()) {
       S.balance = RC.START; S.lockedAt = null; S.streak = 0;
       S.history.push({ t: Date.now(), b: S.balance });
       save(); RC.emit('balance'); RC.emit('lock');

@@ -155,7 +155,7 @@ SCREENS.lock = () => {
   const R = 104, C = 2 * Math.PI * R;
   view.innerHTML = `<div class="lock">
     <h1>Plus de jetons</h1>
-    <p>Votre solde est épuisé. Il sera remis à ${RC.fmt(RC.START)} automatiquement dans :</p>
+    <p>Votre solde est épuisé. Il sera remis à ${RC.fmt(RC.START)} automatiquement à minuit, dans :</p>
     <div class="ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="${R}" fill="none" stroke="rgba(217,178,90,.18)" stroke-width="8"/><circle class="arc" cx="115" cy="115" r="${R}" fill="none" stroke="#d9b25a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
       <div class="count"><div><b class="cd"></b><br><small>heures · minutes · secondes</small></div></div></div>
     <button class="btn ghost" data-go2="stats">Voir mes statistiques</button>
@@ -163,7 +163,7 @@ SCREENS.lock = () => {
   const upd = () => {
     const rem = RC.lockRemaining();
     $('.cd', view).textContent = RC.fmtClock(rem);
-    $('.arc', view).style.strokeDashoffset = String(C * (1 - rem / RC.LOCK_MS));
+    $('.arc', view).style.strokeDashoffset = String(C * (1 - rem / RC.lockSpan()));
     RC.checkLock();
   };
   upd();
