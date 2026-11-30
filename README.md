@@ -20,7 +20,7 @@ Aucun compte, aucun serveur : tout est stocké sur l'appareil (`localStorage`).
 ## Règles d'argent
 
 - Solde de départ : **50 €** virtuels.
-- Si le solde tombe sous 0,10 € : écran « Plus de jetons » avec compte à rebours de **24 h**, puis remise à 50 €. L'heure de la perte est enregistrée : le compte à rebours continue appli fermée.
+- Si le solde tombe sous 0,10 € : écran « Plus de jetons » avec compte à rebours jusqu'à **minuit** (heure locale), puis remise à 50 €. L'heure de la perte est enregistrée : le compte à rebours continue appli fermée.
 - Mises : de 0,10 € jusqu'à 200 € (blackjack, dés, crash), 100 € (poule, roulette par jeton, pile ou face, mines), 50 € (plinko, machine à sous).
 - Quitter un jeu en pleine manche règle la manche (encaissement ou mise rendue selon le jeu) : on ne perd jamais une mise par un faux mouvement.
 
@@ -31,7 +31,7 @@ index.html            page unique
 css/styles.css        styles communs
 css/games.css         styles des jeux
 js/core.js            état, portefeuille, stats, succès, sons, composants
-js/app.js             navigation, accueil, stats, succès, réglages, blocage 24 h
+js/app.js             navigation, accueil, stats, succès, réglages, blocage jusqu'à minuit
 js/games/*.js         un fichier par jeu
 sw.js                 service worker (hors connexion)
 manifest.webmanifest  installation sur l'écran d'accueil
